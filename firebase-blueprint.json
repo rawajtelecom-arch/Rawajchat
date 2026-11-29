@@ -1,0 +1,254 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private authenticated user account profile and security/notification preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the account owner." },
+        "handle": { "type": "string", "description": "Unique lowercase username handle (3-24 chars)." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "bio": { "type": "string", "description": "Short user bio." },
+        "avatarColor": { "type": "string", "description": "Hex accent color for user avatar badge." },
+        "notificationsEnabled": { "type": "boolean", "description": "Whether message alerts are enabled." },
+        "readReceiptsEnabled": { "type": "boolean", "description": "Whether read receipts are sent." },
+        "twoFactorEnabled": { "type": "boolean", "description": "Whether app-level 2FA verification is enabled." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "handle", "displayName", "bio", "avatarColor", "notificationsEnabled", "readReceiptsEnabled", "twoFactorEnabled", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable account security and activity audit event.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "action": { "type": "string", "description": "Audit event action code." },
+        "details": { "type": "string", "description": "Human-readable audit event summary." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "action", "details", "createdAt"]
+    },
+    "UsernameClaim": {
+      "title": "UsernameClaim",
+      "description": "Unique username reservation and public badge metadata.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "handle": { "type": "string", "description": "Unique lowercase username handle." },
+        "displayName": { "type": "string", "description": "Public display name." },
+        "avatarColor": { "type": "string", "description": "Hex accent color." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "handle", "displayName", "avatarColor", "createdAt", "updatedAt"]
+    },
+    "ChatRoom": {
+      "title": "ChatRoom",
+      "description": "Public or private real-time chat room.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "description": "Creator UID." },
+        "ownerHandle": { "type": "string", "description": "Creator unique handle." },
+        "name": { "type": "string", "description": "Room title." },
+        "topic": { "type": "string", "description": "Room topic or description." },
+        "visibility": { "type": "string", "enum": ["public", "private"], "description": "Room visibility mode." },
+        "inviteCode": { "type": "string", "description": "8-char uppercase invite code for private rooms, empty for public." },
+        "accentColor": { "type": "string", "description": "Room theme hex accent color." },
+        "memberUids": { "type": "array", "description": "Bounded list (max 50) of member UIDs." },
+        "moderatorUids": { "type": "array", "description": "Optional bounded list (max 20) of moderator UIDs appointed by the room owner." },
+        "memberCount": { "type": "integer", "description": "Count of members in the room." },
+        "readOnly": { "type": "boolean", "description": "Whether only room owner/moderators can send messages." },
+        "autoDeleteAfterReadSeconds": { "type": "integer", "description": "Optional auto-delete timer in seconds after a message is read (0 = disabled, max 2592000)." },
+        "lastMessagePreview": { "type": "string", "description": "Preview of the latest message." },
+        "lastSenderHandle": { "type": "string", "description": "Handle of the latest sender." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["ownerId", "ownerHandle", "name", "topic", "visibility", "inviteCode", "accentColor", "memberUids", "memberCount", "lastMessagePreview", "lastSenderHandle", "createdAt", "updatedAt"]
+    },
+    "RoomInvite": {
+      "title": "RoomInvite",
+      "description": "Lookup index mapping an 8-char invite code to a private room ID.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "description": "Target private room ID." },
+        "ownerId": { "type": "string", "description": "Room creator UID." },
+        "roomName": { "type": "string", "description": "Room display name." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["roomId", "ownerId", "roomName", "createdAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Real-time text or compressed media message inside a chat room.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "description": "Parent room ID." },
+        "roomVisibility": { "type": "string", "enum": ["public", "private"], "description": "Denormalized visibility for list query alignment." },
+        "memberUids": { "type": "array", "description": "Denormalized member UIDs for private room evaluation." },
+        "senderId": { "type": "string", "description": "Sender Firebase Auth UID." },
+        "senderHandle": { "type": "string", "description": "Sender unique handle." },
+        "senderDisplayName": { "type": "string", "description": "Sender display name." },
+        "senderAvatarColor": { "type": "string", "description": "Sender avatar hex color." },
+        "text": { "type": "string", "description": "Message text content." },
+        "mediaType": { "type": "string", "enum": ["none", "image", "video", "audio", "document", "gif"], "description": "Attached media, GIF, or document type." },
+        "mediaPayload": { "type": "string", "description": "Compressed Base64 JPEG image or video thumbnail frame." },
+        "mediaWidth": { "type": "integer", "description": "Media pixel width." },
+        "mediaHeight": { "type": "integer", "description": "Media pixel height." },
+        "mediaDurationMs": { "type": "integer", "description": "Video or audio duration in milliseconds." },
+        "mediaSizeLabel": { "type": "string", "description": "Compression/size metadata label." },
+        "mediaUrl": { "type": "string", "description": "Firebase Storage HTTPS download URL for uploaded chat images, voice notes, or documents." },
+        "localMediaUri": { "type": "string", "description": "Optional local URI for video playback on sender device." },
+        "fileName": { "type": "string", "description": "Original display file name for document attachments." },
+        "fileMimeType": { "type": "string", "description": "MIME type for document attachments (e.g., application/pdf or DOCX)." },
+        "deliveryStatus": { "type": "string", "enum": ["SENT", "DELIVERED", "READ"], "description": "Delivery and read state." },
+        "readByUids": { "type": "array", "description": "Bounded list (max 50) of UIDs who received or read the message." },
+        "readReceipts": { "type": "object", "description": "Map of participant UID to server timestamp when they read the message with read receipts enabled." },
+        "reactions": { "type": "object", "description": "Map of participant UID to reaction emoji." },
+        "linkPreview": {
+          "type": "object",
+          "description": "Optional extracted OpenGraph link preview metadata (url, title, description, imageUrl, domain)."
+        },
+        "replyTo": {
+          "type": "object",
+          "description": "Optional immutable quoted reply snapshot (messageId, senderId, senderHandle, senderDisplayName, text, mediaType)."
+        },
+        "edited": { "type": "boolean", "description": "Whether message text was edited." },
+        "pinned": { "type": "boolean", "description": "Whether the message is pinned at the top of the room." },
+        "pinnedByUid": { "type": "string", "description": "UID of the member who pinned the message." },
+        "pinnedByHandle": { "type": "string", "description": "Handle of the member who pinned the message." },
+        "pinnedByDisplayName": { "type": "string", "description": "Display name of the member who pinned the message." },
+        "pinnedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when the message was pinned." },
+        "autoDeleteAfterReadSeconds": { "type": "integer", "description": "Optional auto-delete duration in seconds triggered once the message is read." },
+        "autoDeleteAt": { "type": "string", "format": "date-time", "description": "Target expiration timestamp computed on first read and enforced by Cloud Functions." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["roomId", "roomVisibility", "memberUids", "senderId", "senderHandle", "senderDisplayName", "senderAvatarColor", "text", "mediaType", "mediaPayload", "mediaWidth", "mediaHeight", "mediaDurationMs", "mediaSizeLabel", "deliveryStatus", "readByUids", "edited", "createdAt", "updatedAt"]
+    },
+    "ScheduledMessage": {
+      "title": "ScheduledMessage",
+      "description": "Future-scheduled chat message queued for execution by Firebase Cloud Functions.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "description": "Parent room ID." },
+        "roomName": { "type": "string", "description": "Room display name snapshot." },
+        "roomVisibility": { "type": "string", "enum": ["public", "private"], "description": "Room visibility." },
+        "memberUids": { "type": "array", "description": "Bounded list of room member UIDs." },
+        "senderId": { "type": "string", "description": "Sender Firebase Auth UID." },
+        "senderHandle": { "type": "string", "description": "Sender handle." },
+        "senderDisplayName": { "type": "string", "description": "Sender display name." },
+        "senderAvatarColor": { "type": "string", "description": "Sender avatar hex color." },
+        "text": { "type": "string", "description": "Scheduled text content." },
+        "mediaType": { "type": "string", "enum": ["none", "image", "video", "audio", "document", "gif"], "description": "Attached media, GIF, or document type." },
+        "mediaPayload": { "type": "string", "description": "Compressed Base64 preview." },
+        "mediaWidth": { "type": "integer" },
+        "mediaHeight": { "type": "integer" },
+        "mediaDurationMs": { "type": "integer" },
+        "mediaSizeLabel": { "type": "string" },
+        "mediaUrl": { "type": "string", "description": "Firebase Storage HTTPS URL if media was uploaded." },
+        "localMediaUri": { "type": "string" },
+        "fileName": { "type": "string" },
+        "fileMimeType": { "type": "string" },
+        "linkPreview": { "type": "object" },
+        "replyTo": { "type": "object" },
+        "status": { "type": "string", "enum": ["PENDING", "SENT", "CANCELLED", "FAILED"], "description": "Cloud Functions dispatch status." },
+        "scheduledAt": { "type": "string", "format": "date-time", "description": "Future target delivery timestamp." },
+        "dispatchedMessageId": { "type": "string", "description": "ID of delivered ChatMessage once sent." },
+        "dispatchedBy": { "type": "string", "description": "Execution source ('', 'cloud_function', 'client_fallback')." },
+        "failureReason": { "type": "string", "description": "Error code if scheduled dispatch failed." },
+        "sentAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "roomName", "roomVisibility", "memberUids", "senderId", "senderHandle", "senderDisplayName", "senderAvatarColor", "text", "mediaType", "mediaPayload", "mediaWidth", "mediaHeight", "mediaDurationMs", "mediaSizeLabel", "status", "scheduledAt", "createdAt", "updatedAt"]
+    },
+    "ArchivedRoom": {
+      "title": "ArchivedRoom",
+      "description": "Per-user archived chat room entry hiding an inactive or user-archived room from the main rooms list.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "roomId": { "type": "string", "description": "Archived chat room ID." },
+        "roomName": { "type": "string", "description": "Snapshot of the archived room name." },
+        "archivedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when the room was archived via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "roomId", "roomName", "archivedAt"]
+    },
+    "UserDirectoryEntry": {
+      "title": "UserDirectoryEntry",
+      "description": "Searchable public directory record indexed by handle, lowercase display name, and lowercase email.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "handle": { "type": "string", "description": "Unique lowercase username handle." },
+        "displayName": { "type": "string", "description": "Public display name." },
+        "displayNameLower": { "type": "string", "description": "Lowercase normalized display name for search." },
+        "email": { "type": "string", "description": "Lowercase normalized account email for user discovery." },
+        "bio": { "type": "string", "description": "Public user bio." },
+        "avatarColor": { "type": "string", "description": "Hex accent color." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "handle", "displayName", "displayNameLower", "email", "bio", "avatarColor", "updatedAt"]
+    },
+    "Friend": {
+      "title": "Friend",
+      "description": "Per-user friend entry linking to another RawjChat user for quick direct messaging.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "friendUserId": { "type": "string", "description": "Target friend UID." },
+        "friendHandle": { "type": "string", "description": "Target friend unique handle." },
+        "friendDisplayName": { "type": "string", "description": "Target friend display name." },
+        "friendEmail": { "type": "string", "description": "Target friend email snapshot if available." },
+        "friendAvatarColor": { "type": "string", "description": "Target friend avatar hex color." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "friendUserId", "friendHandle", "friendDisplayName", "friendEmail", "friendAvatarColor", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "User profile metadata readable by UID for chat avatars and writable only by owner."
+    },
+    "/users/{userId}/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Owner-only immutable activity audit log."
+    },
+    "/users/{userId}/archived_rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/ArchivedRoom" },
+      "description": "Owner-only registry of archived chat rooms."
+    },
+    "/users/{userId}/friends/{friendUserId}": {
+      "schema": { "$ref": "#/entities/Friend" },
+      "description": "Owner-only friends list."
+    },
+    "/user_directory/{userId}": {
+      "schema": { "$ref": "#/entities/UserDirectoryEntry" },
+      "description": "Authenticated-readable user directory for searching users by name, handle, or email."
+    },
+    "/usernames/{handle}": {
+      "schema": { "$ref": "#/entities/UsernameClaim" },
+      "description": "Global unique username handle reservations."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/ChatRoom" },
+      "description": "Public and private chat rooms."
+    },
+    "/room_invites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/RoomInvite" },
+      "description": "Private room invite code lookup documents."
+    },
+    "/rooms/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages within a chat room."
+    },
+    "/rooms/{roomId}/scheduled_messages/{scheduleId}": {
+      "schema": { "$ref": "#/entities/ScheduledMessage" },
+      "description": "Future-scheduled messages dispatched by Cloud Functions."
+    }
+  }
+}

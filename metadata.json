@@ -1,0 +1,6 @@
+{
+  "name": "روج شات",
+  "description": "تطبيق مراسلة فورية لغرف الدردشة الكتابية ومشاركة الصور ومقاطع الفيديو مع أسماء مستخدمين فريدة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
